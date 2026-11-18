@@ -165,7 +165,7 @@ class RandomForestRegressor:
         # Sum each trees importances then normalize
         # so that they add up to 1
         imp = np.sum([t.importances for t in self.trees], axis=0)
-        self.feature_importances_ = imp / imp.sum()
+        self.feature_importances = imp / imp.sum()
         return self
  
     def predict(self, X):
@@ -199,6 +199,18 @@ def main():
     # All predictions shown as percentage
     for prediction in predictions[:20]:
         print(f"{prediction:.3f}%")
+
+    # Feature importance
+    importances = model.feature_importances
+    order = np.argsort(importances)[::-1]
+
+    prefixes = ("YearStart_", "LocationAbbr_", "Stratification1_", "Stratification2_")
+    is_metadata = np.array([str(h).startswith(prefixes) for h in feature_headers])
+
+    print("\nTop 10 Survey Topics")
+    topic_order = [i for i in order if not is_metadata[i]]
+    for i in topic_order[:10]:
+        print(f"{str(feature_headers[i])}: {importances[i]:.3f}")
 
 if __name__ == "__main__":
     main()
