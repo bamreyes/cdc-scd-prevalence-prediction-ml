@@ -117,6 +117,17 @@ class DecisionTreeRegressor:
             return self.traverse_tree(x, node.left)
         return self.traverse_tree(x, node.right)
 
+def rmse(y_true, y_pred):       # root mean squared error
+    return np.sqrt(np.mean((y_true - y_pred) ** 2))
+
+def mae(y_true, y_pred):        # mean absolute error
+    return np.mean(np.abs(y_true - y_pred))
+
+def r2(y_true, y_pred):         # coefficient of determination
+    num = np.sum((y_true - y_pred) ** 2)
+    denom = np.sum((y_true - np.mean(y_true)) ** 2)
+    return 1 - num / denom
+
 class RandomForestRegressor:
     def __init__(self, n_estimators=10, max_depth=10, min_samples_split=2, max_features=None, random_state=None):
         self.n_estimators = n_estimators                # number of trees to train
@@ -174,9 +185,20 @@ def main():
     model.fit(X_train, y_train)
     predictions = model.predict(X_test)
 
+    print("\nTest Set")
+    print(f"RMSE: {rmse(y_test, predictions):.3f}")
+    print(f"MAE:  {mae(y_test, predictions):.3f}")
+    print(f"R^2:  {r2(y_test, predictions):.3f}")
+
+    train_preds = model.predict(X_train)
+    print("\nTrain Set")
+    print(f"RMSE: {rmse(y_train, train_preds):.3f}")
+    print(f"MAE:  {mae(y_train, train_preds):.3f}")
+    print(f"R^2:  {r2(y_train, train_preds):.3f}\n")
+
     # All predictions shown as percentage
     for prediction in predictions[:20]:
-        print(f"{prediction:.2f}%")
+        print(f"{prediction:.3f}%")
 
 if __name__ == "__main__":
     main()
