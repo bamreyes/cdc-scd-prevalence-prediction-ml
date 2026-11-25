@@ -1,0 +1,16 @@
+{
+  "multilinear_regression": {
+    "alpha": 5.0
+  },
+  "random_forest": {
+    "n_estimators": 30,
+    "max_depth": 20,
+    "min_samples_split": 5
+  },
+  "neural_network": {
+    "hidden_dim": 128,
+    "lr": 0.01,
+    "epochs": 800,
+    "l2": 0.01
+  }
+}
