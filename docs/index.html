@@ -628,7 +628,31 @@
     <p>Description</p>
 
     <h3>Ensemble (Random Forest)</h3>
-    <p>Description</p>
+    <p>
+      A random forest averages many <strong>decision trees</strong>, each
+      trained on a different random view of the data. A single tree predicts a
+      number by repeatedly splitting the rows on one feature and one cutoff,
+      choosing the split that most reduces the <strong>variance</strong> of the
+      target. Each leaf predicts the mean target of the rows that land in it.
+      Each tree trains on a <strong>bootstrap sample</strong> (rows drawn with
+      replacement), and at each split only considers a random subset of the
+      features. The forest's prediction is the average of all trees, which
+      cancels much of the individual trees' noise.
+    </p>
+    <p>
+      Built from scratch with NumPy only. The
+      <code>Node</code> class stores either a split (feature index and
+      threshold) or a leaf value. <code>DecisionTreeRegressor</code> grows the
+      tree recursively and stops at <code>max_depth</code>, when a node has
+      fewer than <code>min_samples_split</code> rows, or when all targets in a
+      node are equal. <code>best_split</code> tries every distinct value of each
+      sampled feature as a threshold and keeps the one with the largest variance
+      reduction. <code>RandomForestRegressor</code> trains
+      <code>n_estimators</code> trees on bootstrap samples (with
+      <code>max_features</code> defaulting to one third of the features),
+      averages their predictions, and sums each tree's variance reduction per
+      feature to compute <strong>feature importances</strong>.
+    </p>
 
     <h3>Neural Network</h3>
     <p>
@@ -664,17 +688,22 @@
       </div>
       <div class="card">
         <div class="card-title">MAE</div>
-        Average absolute difference between actual and predicted values; less
-        affected by outliers.
+        Mean of <code>|actual &minus; predicted|</code>. Average absolute error;
+        less affected by outliers.
       </div>
       <div class="card">
         <div class="card-title">RMSE &amp; MSE</div>
-        Similar to MAE, but penalizes larger prediction errors more.
+        MSE: mean of <code>(actual &minus; predicted)&sup2;</code>; RMSE:
+        <code>&radic;MSE</code>. Penalizes larger prediction errors more.
       </div>
       <div class="card">
         <div class="card-title">R&sup2; &amp; Adjusted R&sup2;</div>
-        Measures how much variance in SCD is explained by the inputs; Adjusted
-        R&sup2; also accounts for the <code>111</code> predictors.
+        R&sup2;: <code>1 &minus; SSE / SST</code>; Adj. R&sup2;:
+        <code
+          >1 &minus; (1 &minus; R&sup2;)(n &minus; 1) / (n &minus; p &minus;
+          1)</code
+        >
+        (accounts for all <code>111</code> predictors).
       </div>
     </div>
 

@@ -9,6 +9,9 @@ alzheimers_ml/
 ├── data/
 │   ├── raw/                        # CDC BRFSS raw CSV + dev sample
 │   └── processed/                  # alzheimers_processed.npz, train.csv, test.csv, best_hyperparams.json
+├── docs/
+│   ├── index.html                   # GitHub Pages project report
+│   └── assets/                      # Exported comparison & validation figures
 ├── models/
 │   ├── multilinear_regression.ipynb # Normal Equation + L2 (Ridge) regularization
 │   ├── ensemble.ipynb               # Vectorized Decision Tree & Random Forest Regressor
@@ -36,10 +39,14 @@ alzheimers_ml/
 _Implementation:_ The model is built from scratch with `NumPy` only. The `Node` class stores either a split (feature index and threshold) or a leaf value. `DecisionTreeRegressor` grows the tree recursively. It stops at max_depth, when a node has fewer than `min_samples_split` rows, or when all targets in a node are equal. `best_split` tries every distinct value of each sampled feature as a threshold and keeps the one with the largest variance reduction. `RandomForestRegressor` trains `n_estimators` trees on bootstrap samples, with `max_features` defaulting to one third of the features. It averages their predictions, and it sums each tree's variance reduction per feature to compute the feature importances.
 
 **Neural Network**
+* Inspired by how the human brain thinks, our Neural Network uses connected artificial neurons that adjust themselves over many rounds until they output the desired percentage. It is the most flexible of the three models, letting us test whether a non-linear model actually predicts better on a dataset of this size.
+
+_Implementation:_ Built from scratch in `NumPy` as a 2-layer network (`111` inputs -> ReLU hidden layer -> `1` linear output), trained to minimize MSE via backpropagation and the Adam optimizer with L2 weight decay to prevent overfitting. Its tunable parameters are `hidden_dim`, `lr`, `epochs`, and `l2`.
 
 ## Experimental setup
 
 **Data**
+* Source: CDC *Alzheimer's Disease and Healthy Aging Data* (BRFSS) — `284,142 × 31` raw rows reshaped into `3,376` groups × `111` features (`76` one-hot categorical + `35` scaled numeric health topics), predicting Subjective Cognitive Decline (SCD) prevalence (%).
  
 **Data splits**
  
@@ -59,6 +66,10 @@ _Implementation:_ The model is built from scratch with `NumPy` only. The `Node` 
 | Adj. R² | `1 − (1 − R²)(n − 1) / (n − p − 1)` |
  
 **Hyperparameters**
+* Tuned via 5-fold cross-validation strictly on `X_train` (`2,701` rows) and exported to `data/processed/best_hyperparams.json`:
+  * **Multilinear Regression:** `alpha = 5.0` (tested `0.0, 0.1, 1.0, 5.0, 10.0, 20.0`)
+  * **Random Forest:** `n_estimators = 30, max_depth = 20, min_samples_split = 5`
+  * **Neural Network:** `hidden_dim = 128, lr = 0.01, epochs = 800, l2 = 0.01`
 
 ## Final Test Set Results (Non-Tuned vs. Tuned)
 
@@ -72,5 +83,6 @@ _Implementation:_ The model is built from scratch with `NumPy` only. The `Node` 
 | **Neural Network** | **Tuned** | `h=128, lr=0.01, ep=800, l2=0.01` | **7.3043** | **2.7027** | **1.4448** | **0.5818** | **0.4993** |
 
 ## Important Links
-[Project Repository](https://github.com/jbyabo/cmsc-170-project)
-[Canva Slides](https://canva.link/xwsil70is3nnaae)
+* [GitHub Pages Report](https://jbyabo.github.io/cmsc-170-project/)
+* [Project Repository](https://github.com/jbyabo/cmsc-170-project)
+* [Canva Slides](https://canva.link/xwsil70is3nnaae)
