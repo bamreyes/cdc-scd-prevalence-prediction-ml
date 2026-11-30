@@ -25,6 +25,40 @@ alzheimers_ml/
 2. **`preprocessing.ipynb`** — Clean, pivot long-format topics into wide cohorts (`3,376` cohorts × `111` features), split 80/20, impute medians, one-hot encode demographics, min-max scale, and export to `data/processed/`.
 3. **`hyperparameter_tuning.ipynb`** — Run 5-fold cross-validation on `X_train` (`2,701` rows) and save winning parameters to `data/processed/best_hyperparams.json`.
 4. **`model_comparison.ipynb`** — Compare Non-Tuned vs. Tuned models on the held-out test set (`675` rows).
+   
+## Methods
+
+**Multilinear Regression**
+
+**Random Forest Regression (Ensemble)**
+* A random forest averages many decision trees, each trained on a different random view of the data. A single tree predicts a number by repeatedly splitting the rows on one feature and one cutoff, choosing the split that most reduces the variance of the target. Each leaf predicts the mean target of the rows that land in it. Each tree trains on a bootstrap sample (rows drawn with replacement). At each split a tree only considers a random subset of the features. The forest's prediction is the average of all trees, which cancels much of the individual trees' noise.
+
+_Implementation:_ The model is built from scratch with `NumPy` only. The `Node` class stores either a split (feature index and threshold) or a leaf value. `DecisionTreeRegressor` grows the tree recursively. It stops at max_depth, when a node has fewer than `min_samples_split` rows, or when all targets in a node are equal. `best_split` tries every distinct value of each sampled feature as a threshold and keeps the one with the largest variance reduction. `RandomForestRegressor` trains `n_estimators` trees on bootstrap samples, with `max_features` defaulting to one third of the features. It averages their predictions, and it sums each tree's variance reduction per feature to compute the feature importances.
+
+**Neural Network**
+
+## Experimental setup
+
+**Data**
+ 
+**Data splits**
+ 
+| Split | Rows |
+| :--- | :---: |
+| Train | 2,701 (80%) |
+| Test | 675 (20%) |
+ 
+**Metrics**
+ 
+| Metric | Definition |
+| :--- | :--- |
+| MSE | mean of `(actual − predicted)²` |
+| RMSE | `√MSE` |
+| MAE | mean of `\|actual − predicted\|` |
+| R² | `1 − SSE / SST` |
+| Adj. R² | `1 − (1 − R²)(n − 1) / (n − p − 1)` |
+ 
+**Hyperparameters**
 
 ## Final Test Set Results (Non-Tuned vs. Tuned)
 
@@ -36,3 +70,7 @@ alzheimers_ml/
 | **Random Forest** | **Tuned** | `n=30, depth=20, split=5` | 8.6605 | 2.9429 | 1.5191 | 0.5041 | 0.4063 |
 | **Neural Network** | Non-Tuned | `h=32, lr=0.005, ep=500, l2=0.0` | 9.3018 | 3.0499 | 1.6520 | 0.4674 | 0.3624 |
 | **Neural Network** | **Tuned** | `h=128, lr=0.01, ep=800, l2=0.01` | **7.3043** | **2.7027** | **1.4448** | **0.5818** | **0.4993** |
+
+## Important Links
+[Project Repository](https://github.com/jbyabo/cmsc-170-project)
+[Canva Slides](https://canva.link/xwsil70is3nnaae)
