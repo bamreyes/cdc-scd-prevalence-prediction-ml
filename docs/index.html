@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Predicting Subjective Cognitive Decline Prevalence — CMSC 170</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3.5rem;
+        font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        color: #363636;
+        background: #ffffff;
+        line-height: 1.65;
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1 {
+        font-size: 1.95rem;
+        font-weight: 700;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+        color: #2b2b2b;
+        margin: 0 0 0.5rem;
+      }
+
+      h2 {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: #2b2b2b;
+        margin: 2.25rem 0 0.7rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #2b2b2b;
+        margin: 1.25rem 0 0.45rem;
+      }
+
+      p {
+        margin: 0 0 0.9rem;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 1rem;
+        padding-left: 1.4rem;
+      }
+
+      li {
+        margin-bottom: 0.35rem;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.87em;
+        background: #f3f4f6;
+        padding: 0.08rem 0.28rem;
+      }
+
+      .meta {
+        color: #4b5563;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+      }
+
+      .note {
+        color: #6b7280;
+        font-style: italic;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin: 0.9rem 0 1.25rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      th,
+      td {
+        padding: 0.5rem 0.65rem;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f9fafb;
+        font-weight: 600;
+      }
+
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      td.center,
+      th.center {
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .yes {
+        color: #15803d;
+        font-weight: 700;
+      }
+
+      .no {
+        color: #b91c1c;
+        font-weight: 700;
+      }
+
+      tr.best td {
+        font-weight: 600;
+      }
+
+      figure {
+        margin: 1.35rem 0;
+      }
+
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      figcaption {
+        margin-top: 0.4rem;
+        font-size: 0.87rem;
+        color: #4b5563;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.75rem;
+        margin: 0.9rem 0 1.25rem;
+      }
+
+      .card {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.92rem;
+      }
+
+      .card-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #4b5563;
+        margin-bottom: 0.25rem;
+      }
+
+      .card-wide {
+        grid-column: 1 / -1;
+      }
+
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        margin: 0.9rem 0 1.4rem;
+      }
+
+      .step {
+        display: flex;
+        gap: 0.85rem;
+        align-items: flex-start;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 0.7rem 0.9rem;
+      }
+
+      .step-num {
+        flex: 0 0 1.65rem;
+        height: 1.65rem;
+        border-radius: 50%;
+        background: #e5e7eb;
+        color: #111827;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.1rem;
+      }
+
+      .step-title {
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 0.15rem;
+      }
+
+      .step-desc {
+        font-size: 0.92rem;
+        color: #374151;
+      }
+
+      footer {
+        margin-top: 2.75rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid #e5e7eb;
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      Predicting Subjective Cognitive Decline Prevalence Among Older Adults
+      Using CDC Health Indicators
+    </h1>
+    <div class="meta">
+      <strong>Group Name:</strong> SHAangJOllibeengBAMhayko<br />
+      <strong>Members:</strong> Palicpic, Elisha A. &middot; Reyes, John Abraham
+      B. &middot; Yabo, Joricah Bianca A.
+    </div>
+
+    <h2>Problem Statement and Motivation</h2>
+    <p>
+      Formal clinical tests for Alzheimer's disease and cognitive decline are
+      expensive and hard to access for screening, especially when it should be
+      done routinely. Because of this, many older adults rely on the
+      <strong>Subjective Cognitive Decline (SCD)</strong> assessments as a
+      cheaper early indicator of possible decline (Jessen et al., 2014; Taylor
+      et al., 2018).
+    </p>
+    <p>
+      Given a year, location, demographic group, and health topic indicators,
+      predict the prevalence percentage of Subjective Cognitive Decline for that
+      group.
+    </p>
+
+    <h2>Dataset Description</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Data</div>
+        Alzheimer's Disease and Healthy Aging Data
+      </div>
+      <div class="card">
+        <div class="card-title">Source</div>
+        CDC Division of Population Health (Behavioral Risk Factor Surveillance
+        System)
+      </div>
+      <div class="card">
+        <div class="card-title">Raw Size</div>
+        <code>284,142</code> rows &times; <code>31</code> columns
+      </div>
+      <div class="card">
+        <div class="card-title">Processed Size</div>
+        <code>3,376</code> groups &times; <code>111</code> features
+      </div>
+      <div class="card card-wide">
+        <div class="card-title">Target</div>
+        Prevalence percentage for "Subjective cognitive decline or memory loss
+        among older adults".
+      </div>
+    </div>
+
+    <h3>Raw Features (31 Columns)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Column(s)</th>
+            <th>Description</th>
+            <th class="center">Kept</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>YearStart</code></td>
+            <td>Survey start year (2015–2022).</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>LocationAbbr</code></td>
+            <td>State, territory, national, or regional code.</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>Topic</code></td>
+            <td>Health indicator name (pivoted into columns).</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>Data_Value</code></td>
+            <td>Numeric survey estimate (% or mean days).</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>Stratification1</code></td>
+            <td>Age group (50-64, 65+, Overall).</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>Stratification2</code></td>
+            <td>Sex or race/ethnicity subgroup.</td>
+            <td class="center"><span class="yes">&#10003;</span></td>
+          </tr>
+          <tr>
+            <td><code>YearEnd</code></td>
+            <td>Survey end year (same as YearStart).</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td><code>RowId</code></td>
+            <td>Unique row identifier.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>LocationDesc</code>, <code>LocationID</code>,
+              <code>Geolocation</code>
+            </td>
+            <td>Full location name, ID, and coordinates.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td><code>Datasource</code></td>
+            <td>Constant survey source (BRFSS).</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>Class</code>, <code>ClassID</code>, <code>TopicID</code>,
+              <code>Question</code>, <code>QuestionID</code>
+            </td>
+            <td>Topic category, question text, and CDC IDs.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>Data_Value_Alt</code>, <code>Data_Value_Unit</code>,
+              <code>DataValueTypeID</code>, <code>Data_Value_Type</code>
+            </td>
+            <td>Duplicate value and unit/type labels.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>Data_Value_Footnote_Symbol</code>,
+              <code>Data_Value_Footnote</code>
+            </td>
+            <td>Survey footnote metadata.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>Low_Confidence_Limit</code>,
+              <code>High_Confidence_Limit</code>
+            </td>
+            <td>95% confidence interval bounds.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+          <tr>
+            <td>
+              <code>StratificationCategory1</code>,
+              <code>StratificationCategoryID1</code>,
+              <code>StratificationID1</code>,
+              <code>StratificationCategory2</code>,
+              <code>StratificationCategoryID2</code>,
+              <code>StratificationID2</code>
+            </td>
+            <td>Stratification category labels and CDC IDs.</td>
+            <td class="center"><span class="no">&#10007;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Preprocessing Steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Loading</div>
+          <div class="step-desc">
+            Read the raw CSV via <code>csv.reader</code> and convert it to a
+            NumPy array. Convert empty cells to <code>np.nan</code>.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Drop Unusable Rows</div>
+          <div class="step-desc">
+            We removed rows with missing <code>Data_Value</code> as this feature
+            primarily acts as our numerical data. Furthermore, we dropped the
+            other rows in the Cognitive Decline Class, as we aim to specifically
+            focus on the topic of "Subjective cognitive decline or memory loss
+            among older adults."
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Drop Redundant Columns</div>
+          <div class="step-desc">
+            Upon inspection, most columns are just metadata about other
+            features. As a result, we kept only <code>YearStart</code> (<code
+              >YearEnd</code
+            >
+            was dropped as most data were collected in the span of one year),
+            <code>LocationAbbr</code>, <code>Topic</code>,
+            <code>Data_Value</code>, <code>Stratification1</code>, and
+            <code>Stratification2</code>.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Fill Missing Stratifications</div>
+          <div class="step-desc">
+            <code>Stratification2</code> further stratifies
+            <code>Stratification1</code>. Based on our data exploration, a
+            missing value means that it is not further stratified, so we filled
+            it with <code>"Overall"</code>.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Pivot Topics</div>
+          <div class="step-desc">
+            Topics are reshaped into a wider format. Instead of placing the
+            topic in just one column, we grouped the stratifications and turned
+            the single <code>Topic</code> column (separated into 35 different
+            topics) into 35 additional columns. In database terms, this places
+            multiple rows of topics into just one row.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">Train-Test Split</div>
+          <div class="step-desc">
+            We separated "Subjective cognitive decline or memory loss among
+            older adults" as <code>y</code> and split the data in an 80:20
+            ratio.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <div class="step-title">Imputation</div>
+          <div class="step-desc">
+            Filled the missing topic values (instead of dropping them) using the
+            median of each topic since percentage features are skewed and have
+            outliers.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <div class="step-title">One-Hot Encoding</div>
+          <div class="step-desc">
+            Converted the 4 categorical columns (<code>YearStart</code>,
+            <code>LocationAbbr</code>, <code>Stratification1</code>,
+            <code>Stratification2</code>) into binary <code>0/1</code> columns
+            and updated the feature headers.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">9</div>
+        <div class="step-body">
+          <div class="step-title">Min-Max Scaling</div>
+          <div class="step-desc">
+            Scaled features to have values in the range of 0 to 1 to match the
+            scale of the one-hot encoded columns, which is especially helpful as
+            we develop our Neural Network.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Features After Preprocessing (111 Features)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature Group</th>
+            <th>Type</th>
+            <th class="num">Count</th>
+            <th>Included Features</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>YearStart_*</code></td>
+            <td>One-Hot (<code>0/1</code>)</td>
+            <td class="num">8</td>
+            <td>Survey years <code>2015</code> through <code>2022</code>.</td>
+          </tr>
+          <tr>
+            <td><code>LocationAbbr_*</code></td>
+            <td>One-Hot (<code>0/1</code>)</td>
+            <td class="num">57</td>
+            <td>
+              50 U.S. states, <code>DC</code>, <code>PR</code>, <code>US</code>,
+              and 4 regional divisions (<code>MDW</code>, <code>NRE</code>,
+              <code>SOU</code>, <code>WEST</code>).
+            </td>
+          </tr>
+          <tr>
+            <td><code>Stratification1_*</code></td>
+            <td>One-Hot (<code>0/1</code>)</td>
+            <td class="num">3</td>
+            <td>
+              <code>50-64 years</code>, <code>65 years or older</code>,
+              <code>Overall</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>Stratification2_*</code></td>
+            <td>One-Hot (<code>0/1</code>)</td>
+            <td class="num">8</td>
+            <td>
+              <code>Overall</code>, <code>Female</code>, <code>Male</code>,
+              <code>Asian/Pacific Islander</code>,
+              <code>Black, non-Hispanic</code>, <code>Hispanic</code>,
+              <code>Native Am/Alaskan Native</code>,
+              <code>White, non-Hispanic</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Mental &amp; General Health</td>
+            <td>Numeric (<code>[0, 1]</code>)</td>
+            <td class="num">6</td>
+            <td>
+              Frequent mental distress; Lifetime diagnosis of depression;
+              Self-rated health (fair to poor); Self-rated health (good to
+              excellent); Physically unhealthy days (mean days); Recent activity
+              limitations in past month.
+            </td>
+          </tr>
+          <tr>
+            <td>Chronic &amp; Functional Health</td>
+            <td>Numeric (<code>[0, 1]</code>)</td>
+            <td class="num">8</td>
+            <td>
+              Arthritis among older adults; Fair or poor health with arthritis;
+              Severe joint pain with arthritis; Disability status
+              (sensory/mobility); Fall with injury within last year; High blood
+              pressure ever; Taking medication for high blood pressure; Oral
+              health: tooth retention.
+            </td>
+          </tr>
+          <tr>
+            <td>Lifestyle &amp; Behavior</td>
+            <td>Numeric (<code>[0, 1]</code>)</td>
+            <td class="num">7</td>
+            <td>
+              Binge drinking (past 30 days); Current smoking; Eating 2+ fruits
+              daily; Eating 3+ vegetables daily; No leisure-time physical
+              activity (past month); Obesity; Prevalence of sufficient sleep.
+            </td>
+          </tr>
+          <tr>
+            <td>Screenings &amp; Vaccines</td>
+            <td>Numeric (<code>[0, 1]</code>)</td>
+            <td class="num">9</td>
+            <td>
+              Cholesterol checked (past 5 years); Colorectal cancer screening;
+              Diabetes screening (past 3 years); Pneumococcal vaccine; Influenza
+              vaccine (past year); Mammogram (past 2 years); Pap test (past 3
+              years); Up-to-date vaccines &amp; screenings (Men); Up-to-date
+              vaccines &amp; screenings (Women).
+            </td>
+          </tr>
+          <tr>
+            <td>Caregiving</td>
+            <td>Numeric (<code>[0, 1]</code>)</td>
+            <td class="num">5</td>
+            <td>
+              Duration of caregiving; Expect to provide care in next 2 years;
+              Intensity of caregiving; Provide care for friend/family (past
+              month); Provide care for someone with cognitive impairment (past
+              month).
+            </td>
+          </tr>
+          <tr class="best">
+            <td>Total</td>
+            <td>Scaled to <code>[0, 1]</code></td>
+            <td class="num">111</td>
+            <td>
+              <code>76</code> one-hot categorical features +
+              <code>35</code> median-imputed health-topic features.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Methods</h2>
+
+    <h3>Multilinear Regression</h3>
+    <p>Description</p>
+
+    <h3>Ensemble (Random Forest)</h3>
+    <p>Description</p>
+
+    <h3>Neural Network</h3>
+    <p>
+      Inspired by how the human brain thinks, our Neural Network uses connected
+      artificial neurons that adjust themselves over many rounds until they
+      output the desired percentage. It is the most flexible of the three
+      models, letting us test whether a non-linear model actually predicts
+      better on a dataset of this size.
+    </p>
+    <p>
+      Built from scratch in NumPy as a <strong>2-layer network</strong> (<code
+        >111</code
+      >
+      inputs to <strong>ReLU</strong> hidden layer to <code>1</code> linear
+      output), trained to minimize <strong>MSE</strong> via backpropagation and
+      the <strong>Adam optimizer</strong> (Kingma &amp; Ba, 2015) with
+      <strong>L2 weight decay</strong> to prevent overfitting. Its tunable
+      parameters are <strong><code>hidden_dim</code></strong
+      >, <strong><code>lr</code></strong
+      >, <strong><code>epochs</code></strong
+      >, and <strong><code>l2</code></strong
+      >.
+    </p>
+
+    <h2>Experimental Setup</h2>
+    <div class="cards">
+      <div class="card card-wide">
+        <div class="card-title">Data Splits &amp; Tuning</div>
+        80:20 split (<code>2,701</code> train / <code>675</code> test).
+        Hyperparameter tuning used
+        <strong>5-fold cross-validation only on <code>X_train</code></strong> so
+        the test set stayed untouched until final testing.
+      </div>
+      <div class="card">
+        <div class="card-title">MAE</div>
+        Average absolute difference between actual and predicted values; less
+        affected by outliers.
+      </div>
+      <div class="card">
+        <div class="card-title">RMSE &amp; MSE</div>
+        Similar to MAE, but penalizes larger prediction errors more.
+      </div>
+      <div class="card">
+        <div class="card-title">R&sup2; &amp; Adjusted R&sup2;</div>
+        Measures how much variance in SCD is explained by the inputs; Adjusted
+        R&sup2; also accounts for the <code>111</code> predictors.
+      </div>
+    </div>
+
+    <h3>Multilinear Regression Hyperparameter Tuning</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th class="num">alpha</th>
+            <th class="num">5-Fold RMSE</th>
+            <th class="num">5-Fold MAE</th>
+            <th class="num">5-Fold R&sup2;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Baseline</td>
+            <td class="num">0.0</td>
+            <td class="num">3.0750</td>
+            <td class="num">1.8613</td>
+            <td class="num">0.4211</td>
+          </tr>
+          <tr>
+            <td>Config 2</td>
+            <td class="num">0.1</td>
+            <td class="num">3.0620</td>
+            <td class="num">1.8554</td>
+            <td class="num">0.4260</td>
+          </tr>
+          <tr>
+            <td>Config 3</td>
+            <td class="num">1.0</td>
+            <td class="num">3.0390</td>
+            <td class="num">1.8336</td>
+            <td class="num">0.4350</td>
+          </tr>
+          <tr class="best">
+            <td>Best MLR</td>
+            <td class="num">5.0</td>
+            <td class="num">3.0259</td>
+            <td class="num">1.8113</td>
+            <td class="num">0.4406</td>
+          </tr>
+          <tr>
+            <td>Config 5</td>
+            <td class="num">10.0</td>
+            <td class="num">3.0378</td>
+            <td class="num">1.8134</td>
+            <td class="num">0.4367</td>
+          </tr>
+          <tr>
+            <td>Config 6</td>
+            <td class="num">20.0</td>
+            <td class="num">3.0698</td>
+            <td class="num">1.8313</td>
+            <td class="num">0.4254</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Random Forest Hyperparameter Tuning</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th class="num">n_estimators</th>
+            <th class="num">max_depth</th>
+            <th class="num">min_samples_split</th>
+            <th class="num">5-Fold RMSE</th>
+            <th class="num">5-Fold MAE</th>
+            <th class="num">5-Fold R&sup2;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Baseline</td>
+            <td class="num">10</td>
+            <td class="num">5</td>
+            <td class="num">2</td>
+            <td class="num">3.3713</td>
+            <td class="num">2.0627</td>
+            <td class="num">0.3103</td>
+          </tr>
+          <tr>
+            <td>Config 2</td>
+            <td class="num">10</td>
+            <td class="num">10</td>
+            <td class="num">5</td>
+            <td class="num">3.2764</td>
+            <td class="num">1.9070</td>
+            <td class="num">0.3483</td>
+          </tr>
+          <tr>
+            <td>Config 3</td>
+            <td class="num">20</td>
+            <td class="num">10</td>
+            <td class="num">5</td>
+            <td class="num">3.1750</td>
+            <td class="num">1.8605</td>
+            <td class="num">0.3868</td>
+          </tr>
+          <tr>
+            <td>Config 4</td>
+            <td class="num">20</td>
+            <td class="num">15</td>
+            <td class="num">5</td>
+            <td class="num">3.1102</td>
+            <td class="num">1.7810</td>
+            <td class="num">0.4090</td>
+          </tr>
+          <tr>
+            <td>Config 5</td>
+            <td class="num">30</td>
+            <td class="num">15</td>
+            <td class="num">5</td>
+            <td class="num">3.1230</td>
+            <td class="num">1.7676</td>
+            <td class="num">0.4045</td>
+          </tr>
+          <tr class="best">
+            <td>Best RF</td>
+            <td class="num">30</td>
+            <td class="num">20</td>
+            <td class="num">5</td>
+            <td class="num">3.0325</td>
+            <td class="num">1.6981</td>
+            <td class="num">0.4397</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Neural Network Hyperparameter Tuning</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th class="num">hidden_dim</th>
+            <th class="num">lr</th>
+            <th class="num">epochs</th>
+            <th class="num">l2</th>
+            <th class="num">5-Fold RMSE</th>
+            <th class="num">5-Fold MAE</th>
+            <th class="num">5-Fold R&sup2;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Baseline</td>
+            <td class="num">32</td>
+            <td class="num">0.005</td>
+            <td class="num">500</td>
+            <td class="num">0.000</td>
+            <td class="num">3.0036</td>
+            <td class="num">1.7905</td>
+            <td class="num">0.4480</td>
+          </tr>
+          <tr>
+            <td>Config 2</td>
+            <td class="num">64</td>
+            <td class="num">0.010</td>
+            <td class="num">500</td>
+            <td class="num">0.001</td>
+            <td class="num">2.9046</td>
+            <td class="num">1.6863</td>
+            <td class="num">0.4819</td>
+          </tr>
+          <tr>
+            <td>Config 3</td>
+            <td class="num">64</td>
+            <td class="num">0.010</td>
+            <td class="num">800</td>
+            <td class="num">0.010</td>
+            <td class="num">2.9065</td>
+            <td class="num">1.6669</td>
+            <td class="num">0.4835</td>
+          </tr>
+          <tr>
+            <td>Config 4</td>
+            <td class="num">64</td>
+            <td class="num">0.010</td>
+            <td class="num">800</td>
+            <td class="num">0.050</td>
+            <td class="num">3.0157</td>
+            <td class="num">1.7961</td>
+            <td class="num">0.4444</td>
+          </tr>
+          <tr class="best">
+            <td>Best NN</td>
+            <td class="num">128</td>
+            <td class="num">0.010</td>
+            <td class="num">800</td>
+            <td class="num">0.010</td>
+            <td class="num">2.8821</td>
+            <td class="num">1.6477</td>
+            <td class="num">0.4905</td>
+          </tr>
+          <tr>
+            <td>Config 6</td>
+            <td class="num">128</td>
+            <td class="num">0.010</td>
+            <td class="num">800</td>
+            <td class="num">0.050</td>
+            <td class="num">2.9962</td>
+            <td class="num">1.7826</td>
+            <td class="num">0.4513</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img
+        src="assets/validation_curves.png"
+        alt="5-Fold CV validation curves"
+      />
+      <figcaption>
+        Figure 1. 5-Fold CV R&sup2; validation curves across hyperparameter
+        configurations.
+      </figcaption>
+    </figure>
+
+    <h2>Results</h2>
+    <p>
+      All three models were evaluated on the test set before and after tuning.
+      The
+      <strong>Tuned Neural Network</strong> got the best results on every test
+      metric.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Version</th>
+            <th class="num">Train R&sup2;</th>
+            <th class="num">Test MSE</th>
+            <th class="num">Test RMSE</th>
+            <th class="num">Test MAE</th>
+            <th class="num">Test R&sup2;</th>
+            <th class="num">Test Adj R&sup2;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="2" style="vertical-align: middle; font-weight: 600">
+              Multilinear Regression
+            </td>
+            <td>Non-Tuned</td>
+            <td class="num">0.5122</td>
+            <td class="num">9.2934</td>
+            <td class="num">3.0485</td>
+            <td class="num">1.6915</td>
+            <td class="num">0.4679</td>
+            <td class="num">0.3629</td>
+          </tr>
+          <tr>
+            <td>Tuned (<code>&alpha;=5.0</code>)</td>
+            <td class="num">0.5002</td>
+            <td class="num">9.2514</td>
+            <td class="num">3.0416</td>
+            <td class="num">1.6478</td>
+            <td class="num">0.4703</td>
+            <td class="num">0.3658</td>
+          </tr>
+          <tr>
+            <td rowspan="2" style="vertical-align: middle; font-weight: 600">
+              Random Forest
+            </td>
+            <td>Non-Tuned</td>
+            <td class="num">0.5450</td>
+            <td class="num">10.0231</td>
+            <td class="num">3.1659</td>
+            <td class="num">1.8859</td>
+            <td class="num">0.4261</td>
+            <td class="num">0.3129</td>
+          </tr>
+          <tr>
+            <td>Tuned (<code>n=30, d=20, s=5</code>)</td>
+            <td class="num">0.8878</td>
+            <td class="num">8.6605</td>
+            <td class="num">2.9429</td>
+            <td class="num">1.5191</td>
+            <td class="num">0.5041</td>
+            <td class="num">0.4063</td>
+          </tr>
+          <tr>
+            <td rowspan="2" style="vertical-align: middle; font-weight: 600">
+              Neural Network
+            </td>
+            <td>Non-Tuned</td>
+            <td class="num">0.4914</td>
+            <td class="num">9.3018</td>
+            <td class="num">3.0499</td>
+            <td class="num">1.6520</td>
+            <td class="num">0.4674</td>
+            <td class="num">0.3624</td>
+          </tr>
+          <tr class="best">
+            <td>Tuned (<code>h=128, lr=0.01, ep=800, l2=0.01</code>)</td>
+            <td class="num">0.6600</td>
+            <td class="num">7.3043</td>
+            <td class="num">2.7027</td>
+            <td class="num">1.4448</td>
+            <td class="num">0.5818</td>
+            <td class="num">0.4993</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img
+        src="assets/metric_bars.png"
+        alt="Non-Tuned vs Tuned RMSE, MAE, and R2 bar charts"
+      />
+      <figcaption>
+        Figure 2. Non-Tuned vs. Tuned test RMSE, MAE, and R&sup2; with
+        percentage change.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img
+        src="assets/train_vs_test_r2.png"
+        alt="Train R2 vs Test R2 for tuned models"
+      />
+      <figcaption>
+        Figure 3. Train R&sup2; vs. Test R&sup2; showing the generalization gap
+        for each tuned model.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img
+        src="assets/actual_vs_predicted.png"
+        alt="Actual vs Predicted scatter plots"
+      />
+      <figcaption>
+        Figure 4. Actual vs. Predicted SCD prevalence (%) on the held-out test
+        set.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/residuals.png" alt="Residual error histograms" />
+      <figcaption>
+        Figure 5. Residual error distributions (Actual &minus; Predicted %) for
+        each tuned model.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img
+        src="assets/top_risk_factors.png"
+        alt="Top 8 health topics driving predictions"
+      />
+      <figcaption>
+        Figure 6. Top 8 health survey topics driving predictions (Random Forest
+        importance and MLR weights).
+      </figcaption>
+    </figure>
+
+    <h2>Discussion</h2>
+
+    <h2>Conclusion</h2>
+
+    <h2>References and Disclosures</h2>
+    <ol>
+      <li>
+        Centers for Disease Control and Prevention (CDC), Division of Population
+        Health. <em>Alzheimer's Disease and Healthy Aging Data</em> (BRFSS).
+        https://data.cdc.gov/
+      </li>
+      <li>
+        Jessen, F., Amariglio, R. E., van Boxtel, M., et al. (2014). A
+        conceptual framework for research on subjective cognitive decline in
+        preclinical Alzheimer's disease. <em>Alzheimer's &amp; Dementia</em>,
+        10(6), 844–852. https://doi.org/10.1016/j.jalz.2014.01.001
+      </li>
+      <li>
+        Taylor, C. A., Bouldin, E. D., &amp; McGuire, L. C. (2018). Subjective
+        cognitive decline among adults aged &ge;45 years—United States,
+        2015–2016. <em>MMWR. Morbidity and Mortality Weekly Report</em>, 67(27),
+        753–757. https://doi.org/10.15585/mmwr.mm6727a1
+      </li>
+      <li>
+        Kingma, D. P., &amp; Ba, J. (2015). Adam: A method for stochastic
+        optimization.
+        <em>International Conference on Learning Representations (ICLR 2015)</em
+        >. https://arxiv.org/abs/1412.6980
+      </li>
+    </ol>
+    <p>
+      <strong>AI Tool Disclosure:</strong> All project code, final decisions,
+      and analyses were written and verified by the group. An AI tool was used
+      for formatting this GitHub Pages site and as an adviser for general
+      suggestions (such as which redundant features to drop or how to evaluate
+      models).
+    </p>
+
+    <h2>Links</h2>
+    <ul>
+      <li>
+        <strong>GitHub Repository:</strong>
+        <a
+          href="https://github.com/jbyabo/cmsc-170-project"
+          target="_blank"
+          rel="noopener"
+          >https://github.com/jbyabo/cmsc-170-project</a
+        >
+      </li>
+      <li>
+        <strong>Presentation Slides:</strong>
+        <a
+          href="https://canva.link/xwsil70is3nnaae"
+          target="_blank"
+          rel="noopener"
+          >https://canva.link/xwsil70is3nnaae</a
+        >
+      </li>
+    </ul>
+
+    <footer>
+      Group SHAangJOllibeengBAMhayko &middot; CMSC 170 Final Project
+    </footer>
+  </body>
+</html>
