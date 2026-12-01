@@ -88,7 +88,12 @@ A higher R² means that the models explains more of the variation of the target.
 * **Multilinear Regression (`0.4703 R²`):** This is a straight-line model, so it adds up the effect of each feature separately. It cannot capture cases wherein a health indicator matters in some states or demographic groups more than others. The small decrease in tuning fits this narrative (MSE `9.2934 -> 9.2514`).
 * **Random Forest (`0.4703 R²`):** The untuned forest (`n=10, depth=5`) had higher MSE (`10.0231`), RMSE (`3.1659`), MAE (`1.8859`), and lower R² (`0.4261`) and adjusted R² (`0.3129`) when comparing to the Multilinear regression model. This is because shallow trees split the data into too few groups and make step-like predictions. Tuning to deeper trees (`n=30, depth=20`) had lower MSE (`8.6605`), RMSE (`2.9429`), MAE (`1.5191`), and higher R² (`0.5041`) and adjusted R² (`0.4063`). This is because deeper trees can pick out interactions and thresholds that a linear model misses.
 * **Neural Network (`0.5818 R²`):** This model scored the highest fit and generalized (learned patterns) best. Its hidden RelU layer can combine features into non-linear patterns, handling continuous features more gracefully than a tree's steps. A wider layer (`h=128`) and more epochs (`ep=800`) let it learn more complex relationships. The untuned model had almost the same R² score as the linear model (`0.4679') suggesting that the network (that small) behaves almost like a straight line.
+  
 #### Limitations
+* Even with the best model with an R² score of `0.5818`, 42% of the variance is still unexplained
+* The data is cohort-level (year, state, demographic) so the results describe populations and not individuals/causes
+* The split is a single random 80/20 split, so cohots from the same state and year can appear in both train and test.
+
 #### Improvements
 
 ## Conclusion
