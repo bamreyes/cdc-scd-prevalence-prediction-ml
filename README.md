@@ -82,6 +82,21 @@ _Implementation:_ Built from scratch in `NumPy` as a 2-layer network (`111` inpu
 | **Neural Network** | Non-Tuned | `h=32, lr=0.005, ep=500, l2=0.0` | 9.3018 | 3.0499 | 1.6520 | 0.4674 | 0.3624 |
 | **Neural Network** | **Tuned** | `h=128, lr=0.01, ep=800, l2=0.01` | **7.3043** | **2.7027** | **1.4448** | **0.5818** | **0.4993** |
 
+## Discussion
+#### Why the methods performed the way they did
+A higher R² means that the models explains more of the variation of the target. In this project, it means that the model does a better job of telling high-SCD cohorts from low-SCD ones. RMSE and MAE only tells the typical miss in percentage points.
+* **Multilinear Regression (`0.4703 R²`):** This is a straight-line model, so it adds up the effect of each feature separately. It cannot capture cases wherein a health indicator matters in some states or demographic groups more than others. The small decrease in tuning fits this narrative (MSE `9.2934 -> 9.2514`).
+* **Random Forest (`0.4703 R²`):** The untuned forest (`n=10, depth=5`) had higher MSE (`10.0231`), RMSE (`3.1659`), MAE (`1.8859`), and lower R² (`0.4261`) and adjusted R² (`0.3129`) when comparing to the Multilinear regression model. This is because shallow trees split the data into too few groups and make step-like predictions. Tuning to deeper trees (`n=30, depth=20`) had lower MSE (`8.6605`), RMSE (`2.9429`), MAE (`1.5191`), and higher R² (`0.5041`) and adjusted R² (`0.4063`). This is because deeper trees can pick out interactions and thresholds that a linear model misses.
+* **Neural Network (`0.5818 R²`):** This model scored the highest fit and generalized (learned patterns) best. Its hidden RelU layer can combine features into non-linear patterns, handling continuous features more gracefully than a tree's steps. A wider layer (`h=128`) and more epochs (`ep=800`) let it learn more complex relationships. The untuned model had almost the same R² score as the linear model (`0.4679') suggesting that the network (that small) behaves almost like a straight line.
+#### Limitations
+#### Improvements
+
+## Conclusion
+* This project dealt with using routine CDC health indicators can predict **Subjective Cognitive Decline (SCD)** prevalence among older adults across U.S. demographic cohorts.
+* All three predicted better than simply guessing the average prevalence (given by moderate R² across all models).
+* The tuned Neural Network scored the highest on the test set (RMSE `2.7027`, MAE `1.4448`, R² `0.5818`), with an MSE 21.05% lower than tuned Multilinear Regression. Tuned Random Forest was second with an R² of `0.5041` and tuned Multilinear Regression last with an R² of `0.4703`.
+* Tuning mattered for the non-linear models. Multilinear Regression barely changed (`R² 0.4679` to `0.4703`), which suggests a linear model had reached its ceiling on this data. The Random Forest improved from `0.4261` to `0.5041`, and the Neural Network from `0.4674` to `0.5818`. This suggests that the relationship between health indicators and SCD prevalence is **not purely linear**.
+
 ## Important Links
 * [GitHub Pages Report](https://jbyabo.github.io/cmsc-170-project/)
 * [Project Repository](https://github.com/jbyabo/cmsc-170-project)
