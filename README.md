@@ -123,4 +123,4 @@ A higher R² means that the models explains more of the variation of the target.
 
 - [GitHub Pages Report](https://jbyabo.github.io/cmsc-170-project/)
 - [Project Repository](https://github.com/jbyabo/cmsc-170-project)
-- [Canva Slides](https://canva.link/xwsil70is3nnaae)
+- [Canva Slides](https://canva.link/vm8wg7mk5m5wa0y)
