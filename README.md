@@ -2,10 +2,6 @@
 
 Predicting population-level **Subjective Cognitive Decline (SCD)** prevalence among older adults across U.S. demographic cohorts using routine CDC health indicators — built from scratch with **pure Python and NumPy** (no `pandas` or `scikit-learn` in preprocessing or modeling).
 
-## Problem Statement
-
-Early detection of cognitive decline is critical for timely intervention, yet direct screening is expensive and resource-intensive. Modeling Subjective Cognitive Decline (SCD) prevalence using routinely collected behavioral and chronic health indicators enables scalable, population-level risk surveillance across different population groups.
-
 ## Project Structure
 
 ```text
@@ -34,8 +30,6 @@ alzheimers_ml/
 4. **`model_comparison.ipynb`** — Compare Non-Tuned vs. Tuned models on the held-out test set (`675` rows).
 
 ## Methods
-
-The data and the trends undergo analysis via multilinear regression, random forest regression, and a neural network to evaluate whether population health indicators combine additively or interact non-linearly to drive cognitive decline rates.
 
 **Multilinear Regression (Ordinary Least Squares / Ridge)**
 
