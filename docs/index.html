@@ -625,7 +625,31 @@
     <h2>Methods</h2>
 
     <h3>Multilinear Regression</h3>
-    <p>Description</p>
+    <p>
+      Multilinear regression models a
+      <strong
+        >continuous target variable as a weighted linear combination of multiple
+        input features</strong
+      >
+      plus a baseline intercept (bias). During training, the model finds the
+      <strong>optimal set of feature weights</strong> that minimizes the sum of
+      squared residuals between the predicted values and the actual targets. To
+      generate predictions for new data, it multiplies each feature value by its
+      corresponding learned weight and sums them with the intercept.
+    </p>
+    <p>
+      The model is built from scratch with <code>NumPy</code>. The
+      <code>MultilinearRegression</code>
+      class stores the learned parameter vector (<code>beta</code>). A helper
+      method
+      <code>_add_intercept</code> prepends a column of ones to the input matrix
+      to account for the bias term. <code>fit</code> solves the normal equations
+      analytically. <code>predict</code> augments new inputs with the intercept
+      column and computes the dot product with <code>beta</code>, while a
+      separate breakdown routine extracts individual feature contribution
+      alongside the intercept to show how each factor sums to the final
+      prediction.
+    </p>
 
     <h3>Ensemble (Random Forest)</h3>
     <p>
