@@ -1098,7 +1098,113 @@
 
     <h2>Discussion</h2>
 
+    <h3>Why the methods performed the way they did</h3>
+    <p>
+      A higher R&sup2; means that the models explains more of the variation of
+      the target. In this project, it means that the model does a better job of
+      telling high-SCD cohorts from low-SCD ones. RMSE and MAE only tells the
+      typical miss in percentage points.
+    </p>
+    <ul>
+      <li>
+        <strong>Multilinear Regression (<code>0.4703 R&sup2;</code>):</strong>
+        This is a straight-line model, so it adds up the effect of each feature
+        separately. It cannot capture cases wherein a health indicator matters
+        in some states or demographic groups more than others. The small
+        decrease in tuning fits this narrative (MSE
+        <code>9.2934 -> 9.2514</code>).
+      </li>
+      <li>
+        <strong>Random Forest (<code>0.4703 R&sup2;</code>):</strong> The
+        untuned forest (<code>n=10, depth=5</code>) had higher MSE
+        (<code>10.0231</code>), RMSE (<code>3.1659</code>), MAE
+        (<code>1.8859</code>), and lower R&sup2; (<code>0.4261</code>) and
+        adjusted R&sup2; (<code>0.3129</code>) when comparing to the Multilinear
+        regression model. This is because shallow trees split the data into too
+        few groups and make step-like predictions. Tuning to deeper trees (<code
+          >n=30, depth=20</code
+        >) had lower MSE (<code>8.6605</code>), RMSE (<code>2.9429</code>), MAE
+        (<code>1.5191</code>), and higher R&sup2; (<code>0.5041</code>) and
+        adjusted R&sup2; (<code>0.4063</code>). This is because deeper trees can
+        pick out interactions and thresholds that a linear model misses.
+      </li>
+      <li>
+        <strong>Neural Network (<code>0.5818 R&sup2;</code>):</strong> This
+        model scored the highest fit and generalized (learned patterns) best.
+        Its hidden RelU layer can combine features into non-linear patterns,
+        handling continuous features more gracefully than a tree's steps. A
+        wider layer (<code>h=128</code>) and more epochs (<code>ep=800</code>)
+        let it learn more complex relationships. The untuned model had almost
+        the same R&sup2; score as the linear model (<code>0.4679</code>)
+        suggesting that the network (that small) behaves almost like a straight
+        line.
+      </li>
+    </ul>
+
+    <h3>Limitations</h3>
+    <ul>
+      <li>
+        Even with the best model with an R&sup2; score of
+        <code>0.5818</code>, 42% of the variance is still unexplained
+      </li>
+      <li>
+        The data is cohort-level (year, state, demographic) so the results
+        describe populations and not individuals/causes
+      </li>
+      <li>
+        The split is a single random 80/20 split, so cohots from the same state
+        and year can appear in both train and test.
+      </li>
+    </ul>
+
+    <h3>Improvements</h3>
+    <ul>
+      <li>
+        Instead of a randomized data split, the training data can instead be
+        grouped geographically or temporally to test how well the models
+        generalize and translate to new regions or future years.
+      </li>
+      <li>
+        Add interactions between key health indicators (like age and heart
+        disease) to provide if providing more explicit interactions for
+        multilinear regression data accounts for the discrepancy with the neural
+        network results.
+      </li>
+      <li>
+        Fill missing values using subgroup medians and weight the loss function
+        by survey sample size so larger cohorts carry more weight.
+      </li>
+    </ul>
+
     <h2>Conclusion</h2>
+    <ul>
+      <li>
+        This project dealt with using routine CDC health indicators can predict
+        <strong>Subjective Cognitive Decline (SCD)</strong> prevalence among
+        older adults across U.S. demographic cohorts.
+      </li>
+      <li>
+        All three predicted better than simply guessing the average prevalence
+        (given by moderate R&sup2; across all models).
+      </li>
+      <li>
+        The tuned Neural Network scored the highest on the test set (RMSE
+        <code>2.7027</code>, MAE <code>1.4448</code>, R&sup2;
+        <code>0.5818</code>), with an MSE 21.05% lower than tuned Multilinear
+        Regression. Tuned Random Forest was second with an R&sup2; of
+        <code>0.5041</code> and tuned Multilinear Regression last with an
+        R&sup2; of <code>0.4703</code>.
+      </li>
+      <li>
+        Tuning mattered for the non-linear models. Multilinear Regression barely
+        changed (<code>R&sup2; 0.4679</code> to <code>0.4703</code>), which
+        suggests a linear model had reached its ceiling on this data. The Random
+        Forest improved from <code>0.4261</code> to <code>0.5041</code>, and the
+        Neural Network from <code>0.4674</code> to <code>0.5818</code>. This
+        suggests that the relationship between health indicators and SCD
+        prevalence is <strong>not purely linear</strong>.
+      </li>
+    </ul>
 
     <h2>References and Disclosures</h2>
     <ol>
